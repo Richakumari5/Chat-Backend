@@ -1,0 +1,58 @@
+openapi: 3.0.3
+info:
+  title: Chat Backend API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:5000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      responses:
+        "200": { description: Service health }
+  /chat/create:
+    post:
+      responses:
+        "200": { description: Existing chat }
+        "201": { description: New chat }
+  /chat/{chatId}/message/send:
+    post:
+      parameters: [{ in: path, name: chatId, required: true, schema: { type: integer } }]
+      responses: { "201": { description: Message created } }
+  /chat/{chatId}/messages:
+    get:
+      parameters:
+        [
+          { in: path, name: chatId, required: true, schema: { type: integer } },
+          { in: query, name: limit, schema: { type: integer, maximum: 100, default: 50 } },
+          { in: query, name: cursor, schema: { type: string } },
+        ]
+      responses: { "200": { description: Chronological page } }
+  /chat/{chatId}/message/{messageId}/read:
+    post:
+      parameters:
+        - { in: path, name: chatId, required: true, schema: { type: integer } }
+        - { in: path, name: messageId, required: true, schema: { type: string } }
+      responses: { "200": { description: Read receipt stored } }
+  /chat/{chatId}/lastseen:
+    post:
+      parameters:
+        - { in: path, name: chatId, required: true, schema: { type: integer } }
+      responses: { "200": { description: Last seen updated } }
+  /user/{userId}/chats:
+    get:
+      parameters:
+        - { in: path, name: userId, required: true, schema: { type: integer } }
+      responses: { "200": { description: User chat list } }
+  /ready:
+    get:
+      responses:
+        "200": { description: Dependencies ready }
+        "503": { description: Dependency unavailable }

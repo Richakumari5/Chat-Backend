@@ -1,0 +1,32 @@
+export const SUCCESS_MESSAGES = {
+  HEALTH_CHECK: "Chat Backend API is running",
+  READY_CHECK: "Chat Backend dependencies are ready",
+  CHAT_CREATED: "Chat created successfully",
+  CHAT_RETRIEVED: "Chat retrieved successfully",
+  MESSAGE_SENT: "Message sent successfully",
+  MESSAGES_FETCHED: "Messages fetched successfully",
+  MESSAGE_READ: "Message marked as read",
+  LAST_SEEN_UPDATED: "Last seen updated successfully",
+  USER_CHATS_FETCHED: "User chats fetched successfully",
+} as const;
+
+export const ERROR_MESSAGES = {
+  INTERNAL_SERVER_ERROR: "Internal server error",
+  ROUTE_NOT_FOUND: "Requested route not found",
+  VALIDATION_ERROR: "Validation failed",
+  USER_NOT_FOUND: "User not found",
+  CHAT_NOT_FOUND: "Chat not found",
+  MESSAGE_NOT_FOUND: "Message not found",
+  SELF_CHAT_NOT_ALLOWED: "Cannot create a chat with yourself",
+  NOT_CHAT_MEMBER: "User is not a member of this chat",
+  UNAUTHORIZED: "Unauthorized access",
+  INVALID_REQUEST: "Invalid request",
+  DATABASE_CONNECTION_FAILED: "Database connection failed",
+  FIREBASE_CONNECTION_FAILED: "Firebase connection failed",
+  INVALID_JSON: "Malformed JSON request body",
+  PAGINATION_LIMIT_INVALID: "Limit must be an integer between 1 and 100",
+  CURSOR_INVALID: "Cursor is invalid",
+  DEPENDENCIES_UNAVAILABLE: "Chat Backend dependencies are unavailable",
+  MESSAGE_TOO_LONG: "Message exceeds the maximum length",
+  USER_ID_INVALID: "User ID must be a positive integer",
+} as const;
