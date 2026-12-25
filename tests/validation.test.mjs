@@ -6,6 +6,7 @@ import {
   getMessagesSchema,
   sendMessageSchema,
 } from "../dist/validations/chat.validation.js";
+import { parseDatabaseId } from "../dist/utils/database-id.js";
 
 test("create chat validation accepts two positive user IDs", () => {
   const result = createChatSchema.safeParse({
@@ -38,4 +39,11 @@ test("message pagination applies the default limit", () => {
   if (result.success) {
     assert.equal(result.data.query.limit, 50);
   }
+});
+
+test("PostgreSQL BIGINT IDs are normalized to safe numbers", () => {
+  assert.equal(parseDatabaseId("42"), 42);
+  assert.throws(() => parseDatabaseId("9007199254740992"), {
+    message: "Internal server error",
+  });
 });

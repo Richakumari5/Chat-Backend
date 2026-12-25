@@ -1,4 +1,5 @@
 import { pool } from "../database/pool.js";
+import { parseDatabaseId } from "../utils/database-id.js";
 import { logger } from "../utils/logger.js";
 
 export class UserRepository {
@@ -12,11 +13,12 @@ export class UserRepository {
   public async findIdByFirebaseUid(firebaseUid: string): Promise<number | null> {
     logger.debug("Resolving application user from Firebase UID");
 
-    const result = await pool.query<{ id: number }>(
-      "SELECT id FROM users WHERE firebase_uid = $1",
+    const result = await pool.query<{ id: string }>(
+      "SELECT id::text AS id FROM users WHERE firebase_uid = $1",
       [firebaseUid],
     );
 
-    return result.rows[0]?.id ?? null;
+    const row = result.rows[0];
+    return row ? parseDatabaseId(row.id) : null;
   }
 }

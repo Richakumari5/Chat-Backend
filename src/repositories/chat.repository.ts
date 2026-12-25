@@ -4,9 +4,10 @@ import { logger } from "../utils/logger.js";
 import { AppError } from "../utils/app-error.js";
 import { HTTP_STATUS } from "../constants/http-status.constants.js";
 import { ERROR_MESSAGES } from "../constants/messages.constants.js";
+import { parseDatabaseId } from "../utils/database-id.js";
 
 interface ChatRow {
-  id: number;
+  id: string;
   type: "direct" | "group";
   created_at: Date;
 }
@@ -66,7 +67,7 @@ export class ChatRepository {
       await client.query("COMMIT");
 
       return {
-        chat: { id: row.id, type: row.type, createdAt: row.created_at },
+        chat: { id: parseDatabaseId(row.id), type: row.type, createdAt: row.created_at },
         created: inserted.rowCount === 1,
       };
     } catch (error) {
@@ -85,7 +86,7 @@ export class ChatRepository {
     );
     const row = result.rows[0];
 
-    return row ? { id: row.id, type: row.type, createdAt: row.created_at } : null;
+    return row ? { id: parseDatabaseId(row.id), type: row.type, createdAt: row.created_at } : null;
   }
 
   public async isMember(chatId: number, userId: number): Promise<boolean> {
@@ -100,8 +101,8 @@ export class ChatRepository {
   public async listForUser(userId: number): Promise<ChatSummary[]> {
     logger.debug("Loading user chat list", { userId });
     const result = await pool.query<{
-      chat_id: number;
-      member_ids: number[];
+      chat_id: string;
+      member_ids: string[];
       created_at: Date;
     }>(
       `SELECT c.id AS chat_id,
@@ -117,8 +118,8 @@ export class ChatRepository {
     );
 
     return result.rows.map((row) => ({
-      chatId: row.chat_id,
-      memberIds: row.member_ids,
+      chatId: parseDatabaseId(row.chat_id),
+      memberIds: row.member_ids.map(parseDatabaseId),
       createdAt: row.created_at,
     }));
   }
